@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeskFlow ITSM</title>
+  <style>
+    :root {
+      --blue-700: #1d4ed8; --blue-600: #2563eb; --blue-50: #eff6ff;
+      --slate-900: #0f172a; --slate-700: #334155; --slate-500: #64748b;
+      --slate-200: #e2e8f0; --bg: #f8fafc; --white: #ffffff; --red: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--slate-900); min-height: 100vh; }
+    .hidden { display: none !important; }
+    #loginView { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); padding: 20px; }
+    .login-card { background: var(--white); width: 100%; max-width: 420px; padding: 32px; border-radius: 14px; box-shadow: 0 12px 30px rgba(37, 99, 235, 0.12); border: 1px solid var(--slate-200); }
+    .brand { font-size: 22px; font-weight: 800; color: var(--blue-700); margin-bottom: 6px; }
+    .subtitle { color: var(--slate-500); font-size: 13px; margin-bottom: 22px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--slate-700); margin-bottom: 5px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--slate-200); border-radius: 8px; font-size: 14px; outline: none; background: var(--white); }
+    input:focus, select:focus, textarea:focus { border-color: var(--blue-600); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+    .btn { padding: 10px 16px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: var(--blue-600); color: #fff; }
+    .btn-primary:hover { background: var(--blue-700); }
+    .btn-outline { background: var(--white); color: var(--slate-700); border: 1px solid var(--slate-200); }
+    .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+    .demo-btn { padding: 8px; font-size: 12px; background: var(--blue-50); color: var(--blue-700); border: 1px solid #bfdbfe; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .error-msg { color: var(--red); font-size: 13px; margin-bottom: 12px; }
+    #appView { display: flex; min-height: 100vh; }
+    .sidebar { width: 230px; background: var(--white); border-right: 1px solid var(--slate-200); padding: 20px 14px; display: flex; flex-direction: column; }
+    .nav-btn { text-align: left; background: transparent; border: none; padding: 11px 14px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--slate-700); cursor: pointer; margin-bottom: 6px; }
+    .nav-btn.active, .nav-btn:hover { background: var(--blue-50); color: var(--blue-700); }
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { background: var(--white); border-bottom: 1px solid var(--slate-200); padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .content { padding: 24px; flex: 1; }
+    .footer { text-align: center; padding: 14px; font-size: 13px; color: var(--slate-500); border-top: 1px solid var(--slate-200); background: var(--white); }
+    .footer strong { color: var(--blue-700); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card { background: var(--white); border: 1px solid var(--slate-200); border-radius: 12px; padding: 18px; }
+    .kpi-label { font-size: 12px; color: var(--slate-500); font-weight: 600; text-transform: uppercase; }
+    .kpi-val { font-size: 28px; font-weight: 800; color: var(--blue-700); margin-top: 6px; }
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .filters input, .filters select { width: auto; min-width: 160px; }
+    table { width: 100%; border-collapse: collapse; background: var(--white); border-radius: 12px; overflow: hidden; border: 1px solid var(--slate-200); }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--slate-200); font-size: 13px; }
+    th { background: var(--blue-50); color: var(--blue-700); font-weight: 700; }
+    tr:hover td { background: #f8fafc; cursor: pointer; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .p1 { background: #fee2e2; color: #b91c1c; }
+    .p2 { background: #ffedd5; color: #c2410c; }
+    .p3 { background: #dbeafe; color: #1d4ed8; }
+    .p4 { background: #dcfce7; color: #15803d; }
+    .kanban { display: grid; grid-template-columns: repeat(5, minmax(210px, 1fr)); gap: 14px; overflow-x: auto; }
+    .col { background: #f1f5f9; border-radius: 12px; padding: 12px; min-height: 460px; }
+    .col-head { font-size: 13px; font-weight: 700; color: var(--slate-700); margin-bottom: 12px; display: flex; justify-content: space-between; }
+    .k-card { background: var(--white); border: 1px solid var(--slate-200); border-radius: 10px; padding: 12px; margin-bottom: 10px; cursor: grab; }
+    .overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: flex; justify-content: center; align-items: center; z-index: 50; }
+    .modal { background: var(--white); width: 95%; max-width: 520px; border-radius: 14px; padding: 24px; max-height: 90vh; overflow-y: auto; }
+    .drawer-wrap { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: flex; justify-content: flex-end; z-index: 60; }
+    .drawer { background: var(--white); width: 95%; max-width: 540px; height: 100%; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+    .note { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--slate-200); margin-bottom: 8px; font-size: 13px; }
+    .note.internal { background: #fffbeb; border-color: #fde68a; }
+    .audit-item { font-size: 12px; color: var(--slate-500); padding: 6px 0; border-bottom: 1px dashed var(--slate-200); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  </style>
+</head>
+<body>
+<div id="loginView">
+  <div class="login-card">
+    <div class="brand">DeskFlow ITSM</div>
+    <div class="subtitle">Jira + ServiceNow Enterprise IT Ticketing</div>
+    <div id="loginErr" class="error-msg hidden"></div>
+    <div class="field"><label>Email</label><input id="loginEmail" type="email" value="admin@deskflow.io" /></div>
+    <div class="field"><label>Password</label><input id="loginPass" type="password" value="admin123" /></div>
+    <button class="btn btn-primary" style="width:100%" onclick="doLogin()">Sign In</button>
+    <div class="demo-grid">
+      <button class="demo-btn" onclick="quickLogin('admin@deskflow.io','admin123')">Admin (Omkar)</button>
+      <button class="demo-btn" onclick="quickLogin('agent1@deskflow.io','agent123')">Agent (Aarav)</button>
+      <button class="demo-btn" onclick="quickLogin('agent2@deskflow.io','agent123')">Agent (Priya)</button>
+      <button class="demo-btn" onclick="quickLogin('emp@deskflow.io','emp123')">Employee (Rohan)</button>
+    </div>
+  </div>
+  <div style="margin-top:20px; font-size:13px; color:#475569;">Design by <strong style="color:#1d4ed8;">Omkar Joshi</strong></div>
+</div>
+
+<div id="appView" class="hidden">
+  <aside class="sidebar">
+    <div class="brand" style="padding:0 10px 18px;">DeskFlow ITSM</div>
+    <button class="nav-btn active" onclick="switchTab('dashboard', this)">Dashboard</button>
+    <button class="nav-btn" onclick="switchTab('queue', this)">Ticket Queue</button>
+    <button class="nav-btn" onclick="switchTab('kanban', this)">Kanban Board</button>
+    <button class="nav-btn" onclick="switchTab('kb', this)">Knowledge Base</button>
+    <div style="margin-top:auto; padding-top:16px; border-top:1px solid var(--slate-200);">
+      <div id="userInfo" style="font-size:13px; font-weight:700;"></div>
+      <div id="userRole" style="font-size:12px; color:var(--slate-500); margin-bottom:10px;"></div>
+      <button class="btn btn-outline" style="width:100%;" onclick="logout()">Logout</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <h2 id="pageTitle" style="font-size:18px;">Dashboard</h2>
+      <button class="btn btn-primary" onclick="openCreateModal()">+ New Ticket</button>
+    </header>
+    <main class="content">
+      <section id="tab-dashboard">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="card"><h3 style="margin-bottom:12px; font-size:15px;">Recent Tickets</h3><div id="recentList"></div></div>
+      </section>
+      <section id="tab-queue" class="hidden">
+        <div class="filters">
+          <input id="fSearch" placeholder="Search ticket key or title..." oninput="renderQueue()" />
+          <select id="fStatus" onchange="renderQueue()">
+            <option value="">All Statuses</option><option>New</option><option>In Progress</option><option>In Review</option><option>Resolved</option><option>Closed</option>
+          </select>
+          <select id="fAssignee" onchange="renderQueue()"><option value="">All Assignees</option></select>
+        </div>
+        <table>
+          <thead><tr><th>Key</th><th>Title</th><th>Type</th><th>Priority</th><th>Status</th><th>Assignee</th><th>Group</th></tr></thead>
+          <tbody id="queueBody"></tbody>
+        </table>
+      </section>
+      <section id="tab-kanban" class="hidden"><div class="kanban" id="kanbanBoard"></div></section>
+      <section id="tab-kb" class="hidden"><div id="kbList" style="display:grid; gap:14px;"></div></section>
+    </main>
+    <footer class="footer">Design by <strong>Omkar Joshi</strong></footer>
+  </div>
+</div>
+
+<div id="createModal" class="overlay hidden">
+  <div class="modal">
+    <h3 style="margin-bottom:14px;">Create IT Ticket</h3>
+    <div class="field"><label>Title</label><input id="cTitle" placeholder="Short summary of the issue..." /></div>
+    <div class="field"><label>Description</label><textarea id="cDesc" rows="3"></textarea></div>
+    <div class="row">
+      <div class="field"><label>Type</label><select id="cType"><option>Incident</option><option>Service Request</option><option>Bug</option><option>Change</option></select></div>
+      <div class="field"><label>Assignment Group</label><select id="cGroup"><option>Service Desk</option><option>Cloud & DevOps</option><option>Network & Security</option></select></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Impact</label><select id="cImpact" onchange="previewPrio()"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+      <div class="field"><label>Urgency</label><select id="cUrgency" onchange="previewPrio()"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+    </div>
+    <div class="field"><label>Assign to Specific User</label><select id="cAssignee"></select></div>
+    <div style="font-size:13px; margin-bottom:16px;">Priority: <strong id="prioPreview" style="color:var(--blue-700);">P3 - Medium (24h SLA)</strong></div>
+    <div style="display:flex; justify-content:flex-end; gap:10px;">
+      <button class="btn btn-outline" onclick="closeCreateModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitTicket()">Create Ticket</button>
+    </div>
+  </div>
+</div>
+
+<div id="detailDrawer" class="drawer-wrap hidden"><div class="drawer" id="drawerContent"></div></div>
+
+<script>
+  let token = localStorage.getItem('df_token') || '';
+  let currentUser = JSON.parse(localStorage.getItem('df_user') || 'null');
+  let users = [], tickets = [], activeTicketId = null;
+  const STATUSES = ['New', 'In Progress', 'In Review', 'Resolved', 'Closed'];
+
+  async function api(path, opts = {}) {
+    const res = await fetch(path, {
+      ...opts,
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }
+    });
+    if (res.status === 401) { logout(); throw new Error('Unauthorized'); }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Request failed');
+    return data;
+  }
+
+  function quickLogin(email, pass) {
+    document.getElementById('loginEmail').value = email;
+    document.getElementById('loginPass').value = pass;
+    doLogin();
+  }
+
+  async function doLogin() {
+    const err = document.getElementById('loginErr');
+    err.classList.add('hidden');
+    try {
+      const data = await api('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email: document.getElementById('loginEmail').value, password: document.getElementById('loginPass').value })
+      });
+      token = data.token; currentUser = data.user;
+      localStorage.setItem('df_token', token); localStorage.setItem('df_user', JSON.stringify(currentUser));
+      initApp();
+    } catch (e) { err.textContent = e.message; err.classList.remove('hidden'); }
+  }
+
+  function logout() {
+    token = ''; currentUser = null;
+    localStorage.removeItem('df_token'); localStorage.removeItem('df_user');
+    document.getElementById('appView').classList.add('hidden');
+    document.getElementById('loginView').classList.remove('hidden');
+  }
+
+  async function initApp() {
+    document.getElementById('loginView').classList.add('hidden');
+    document.getElementById('appView').classList.remove('hidden');
+    document.getElementById('userInfo').textContent = currentUser.name;
+    document.getElementById('userRole').textContent = `${currentUser.role} •${currentUser.team}`;
+    users = await api('/api/users');
+    document.getElementById('cAssignee').innerHTML = '<option value="">Unassigned</option>' + users.map(u => `<option value="${u.id}">${u.name} (${u.role})</option>`).join('');
+    document.getElementById('fAssignee').innerHTML = '<option value="">All Assignees</option>' + users.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+    await refreshData();
+  }
+
+  async function refreshData() {
+    tickets = await api('/api/tickets');
+    renderDashboard(); renderQueue(); renderKanban();
+    const kb = await api('/api/kb');
+    document.getElementById('kbList').innerHTML = kb.map(a => `<div class="card"><span class="badge p3">${a.category}</span><h3 style="margin:8px 0;">${a.title}</h3><p style="font-size:13px; white-space:pre-line;">${a.content}</p></div>`).join('');
+  }
+
+  function prioClass(p) { return p.startsWith('P1') ? 'p1' : p.startsWith('P2') ? 'p2' : p.startsWith('P3') ? 'p3' : 'p4'; }
+
+  function renderDashboard() {
+    const open = tickets.filter(t => !['Resolved', 'Closed'].includes(t.status)).length;
+    const p1 = tickets.filter(t => t.priority.startsWith('P1') && t.status !== 'Closed').length;
+    const mine = tickets.filter(t => t.assignee_id === currentUser.id).length;
+    document.getElementById('kpiGrid').innerHTML = `
+      <div class="card"><div class="kpi-label">Total Tickets</div><div class="kpi-val">${tickets.length}</div></div>
+      <div class="card"><div class="kpi-label">Open Queue</div><div class="kpi-val">${open}</div></div>
+      <div class="card"><div class="kpi-label">P1 Critical</div><div class="kpi-val" style="color:var(--red)">${p1}</div></div>
+      <div class="card"><div class="kpi-label">Assigned to Me</div><div class="kpi-val">${mine}</div></div>`;
+    document.getElementById('recentList').innerHTML = tickets.slice(0, 6).map(t => `
+      <div onclick="openDrawer(${t.id})" style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--slate-200); cursor:pointer;">
+        <div><strong>${t.key}</strong> —${t.title}</div>
+        <div><span class="badge ${prioClass(t.priority)}">${t.priority}</span> <span style="font-size:12px; color:var(--slate-500); margin-left:8px;">${t.assignee_name}</span></div>
+      </div>`).join('');
+  }
+
+  function renderQueue() {
+    const q = document.getElementById('fSearch').value.toLowerCase();
+    const st = document.getElementById('fStatus').value;
+    const asg = document.getElementById('fAssignee').value;
+    document.getElementById('queueBody').innerHTML = tickets.filter(t =>
+      (!q || t.title.toLowerCase().includes(q) || t.key.toLowerCase().includes(q)) &&
+      (!st || t.status === st) && (!asg || String(t.assignee_id) === asg)
+    ).map(t => `<tr onclick="openDrawer(${t.id})"><td><strong>${t.key}</strong></td><td>${t.title}</td><td>${t.ticket_type}</td><td><span class="badge ${prioClass(t.priority)}">${t.priority}</span></td><td>${t.status}</td><td>${t.assignee_name}</td><td>${t.assignment_group}</td></tr>`).join('');
+  }
+
+  function renderKanban() {
+    document.getElementById('kanbanBoard').innerHTML = STATUSES.map(st => {
+      const colTickets = tickets.filter(t => t.status === st);
+      return `<div class="col" ondragover="event.preventDefault()" ondrop="onDropStatus(event, '${st}')">
+        <div class="col-head"><span>${st}</span><span>${colTickets.length}</span></div>${colTickets.map(t => `<div class="k-card" draggable="true" ondragstart="event.dataTransfer.setData('text/plain', ${t.id})" onclick="openDrawer(${t.id})">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><strong style="font-size:12px; color:var(--blue-700);">${t.key}</strong><span class="badge ${prioClass(t.priority)}">${t.priority.split(' ')[0]}</span></div>
+          <div style="font-size:13px; font-weight:600; margin-bottom:8px;">${t.title}</div>
+          <div style="font-size:11px; color:var(--slate-500);">Assignee: ${t.assignee_name}</div>
+        </div>`).join('')}
+      </div>`;
+    }).join('');
+  }
+
+  async function onDropStatus(e, newStatus) {
+    e.preventDefault();
+    try { await api(`/api/tickets/${Number(e.dataTransfer.getData('text/plain'))}`, { method: 'PATCH', body: JSON.stringify({ status: newStatus }) }); await refreshData(); } catch (err) { alert(err.message); } }  function switchTab(tab, btn) { ['dashboard', 'queue', 'kanban', 'kb'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden')); document.getElementById('tab-' + tab).classList.remove('hidden'); document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); document.getElementById('pageTitle').textContent = btn.textContent; }  function previewPrio() { const s = { High: 3, Medium: 2, Low: 1 }; const map = { 6: 'P1 - Critical (4h SLA)', 5: 'P2 - High (8h SLA)', 4: 'P3 - Medium (24h SLA)', 3: 'P3 - Medium (24h SLA)', 2: 'P4 - Low (72h SLA)' }; document.getElementById('prioPreview').textContent = map[s[document.getElementById('cImpact').value] + s[document.getElementById('cUrgency').value]]; }  function openCreateModal() { document.getElementById('createModal').classList.remove('hidden'); } function closeCreateModal() { document.getElementById('createModal').classList.add('hidden'); }  async function submitTicket() { const title = document.getElementById('cTitle').value.trim(); if (!title) return alert('Title is required'); const assigneeVal = document.getElementById('cAssignee').value; await api('/api/tickets', { method: 'POST', body: JSON.stringify({ title, description: document.getElementById('cDesc').value, ticket_type: document.getElementById('cType').value, impact: document.getElementById('cImpact').value, urgency: document.getElementById('cUrgency').value, assignment_group: document.getElementById('cGroup').value, assignee_id: assigneeVal ? Number(assigneeVal) : null }) }); document.getElementById('cTitle').value = ''; document.getElementById('cDesc').value = ''; closeCreateModal(); await refreshData(); }  async function openDrawer(id) { activeTicketId = id; const t = await api(`/api/tickets/${id}`);
+    const isStaff = currentUser.role !== 'Employee';
+    document.getElementById('drawerContent').innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center;"><h3>${t.key} —${t.ticket_type}</h3><button class="btn btn-outline" onclick="closeDrawer()">Close</button></div>
+      <div><div style="font-size:17px; font-weight:700; margin-bottom:6px;">${t.title}</div><p style="font-size:13px;">${t.description || 'No description.'}</p><div style="font-size:12px; color:var(--slate-500); margin-top:8px;">SLA Due: ${new Date(t.sla_due).toLocaleString()}</div></div>
+      <div class="row">
+        <div class="field"><label>Status</label><select id="dStatus" ${!isStaff ? 'disabled' : ''} onchange="updateDetail()">${STATUSES.map(s => `<option ${t.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+        <div class="field"><label>Assigned User</label><select id="dAssignee" ${!isStaff ? 'disabled' : ''} onchange="updateDetail()"><option value="0">Unassigned</option>${users.map(u => `<option value="${u.id}" ${t.assignee_id === u.id ? 'selected' : ''}>${u.name}</option>`).join('')}</select></div>
+      </div>
+      <div>
+        <h4 style="margin-bottom:8px;">Comments & Work Notes</h4>
+        ${t.comments.length ? t.comments.map(c => `<div class="note ${c.is_internal ? 'internal' : ''}"><strong>${c.author_name}</strong> (${c.is_internal ? 'Internal' : 'Public'})<div style="margin-top:4px;">${c.text}</div></div>`).join('') : '<p style="font-size:13px; color:var(--slate-500);">No comments yet.</p>'}
+        <textarea id="dComment" rows="2" placeholder="Write a reply or work note..." style="margin-top:8px;"></textarea>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+          ${isStaff ? '<label style="font-size:12px; display:flex; align-items:center; gap:6px;"><input type="checkbox" id="dInternal" style="width:auto;" /> Internal Work Note</label>' : '<span></span>'}
+          <button class="btn btn-primary" onclick="postComment()">Post</button>
+        </div>
+      </div>
+      <div><h4 style="margin-bottom:6px;">Audit Trail</h4>${t.audit_logs.map(l => `<div class="audit-item"><strong>${l.actor}</strong>: ${l.action}</div>`).join('')}</div>`;
+    document.getElementById('detailDrawer').classList.remove('hidden');
+  }
+
+  function closeDrawer() { document.getElementById('detailDrawer').classList.add('hidden'); }
+
+  async function updateDetail() {
+    await api(`/api/tickets/${activeTicketId}`, { method: 'PATCH', body: JSON.stringify({ status: document.getElementById('dStatus').value, assignee_id: Number(document.getElementById('dAssignee').value) }) }); await refreshData(); await openDrawer(activeTicketId); }  async function postComment() { const text = document.getElementById('dComment').value.trim(); if (!text) return; await api(`/api/tickets/${activeTicketId}/comments`, { method: 'POST', body: JSON.stringify({ text, is_internal: document.getElementById('dInternal') ? document.getElementById('dInternal').checked : false }) });
+    await openDrawer(activeTicketId);
+  }
+
+  if (token && currentUser) initApp();
+</script>
+</body>
+</html>
