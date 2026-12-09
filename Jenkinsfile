@@ -19,7 +19,7 @@ pipeline {
                 sh '''
                 docker stop deskflow-app || true
                 docker rm deskflow-app || true
-                docker run -d --name deskflow-app -p 443:8000 --restart always deskflow-itsm:latest
+                docker run -d --name deskflow-app -p 8000:8000 --restart always deskflow-itsm:latest
                 '''
             }
         }
