@@ -289,5 +289,69 @@
 
   if (token && currentUser) initApp();
 </script>
+<!-- Dark Mode Toggle -->
+<style>
+  #dark-mode-toggle {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 9999;
+    padding: 8px 14px;
+    border-radius: 20px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  }
+  body.dark-mode {
+    background-color: #0f172a !important;
+    color: #f8fafc !important;
+  }
+  body.dark-mode #dark-mode-toggle {
+    background: #1e293b;
+    color: #f8fafc;
+    border-color: #334155;
+  }
+  body.dark-mode .card,
+  body.dark-mode .login-card,
+  body.dark-mode .container,
+  body.dark-mode .modal,
+  body.dark-mode header,
+  body.dark-mode nav,
+  body.dark-mode table {
+    background-color: #1e293b !important;
+    color: #f8fafc !important;
+    border-color: #334155 !important;
+  }
+  body.dark-mode input,
+  body.dark-mode select,
+  body.dark-mode textarea {
+    background-color: #0f172a !important;
+    color: #f8fafc !important;
+    border-color: #475569 !important;
+  }
+</style>
+
+<button id="dark-mode-toggle" type="button">🌙 Dark Mode</button>
+
+<script>
+  (function () {
+    const btn = document.getElementById("dark-mode-toggle");
+    const applyTheme = (isDark) => {
+      document.body.classList.toggle("dark-mode", isDark);
+      btn.textContent = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
+    };
+    const saved = localStorage.getItem("deskflow-theme") === "dark";
+    applyTheme(saved);
+    btn.addEventListener("click", () => {
+      const isDark = !document.body.classList.contains("dark-mode");
+      localStorage.setItem("deskflow-theme", isDark ? "dark" : "light");
+      applyTheme(isDark);
+    });
+  })();
+</script>
 </body>
 </html>
