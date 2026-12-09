@@ -1,0 +1,5 @@
+.git
+env/
+deskflow.db
+__pycache__/
+*.pyc
